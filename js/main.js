@@ -1,4 +1,4 @@
-/* CAJA redesign sample — nav + scroll reveals. No dependencies. */
+/* CAJA redesign sample — menu + scroll reveals. No dependencies. */
 (function () {
   "use strict";
 
@@ -17,11 +17,11 @@
     toggle.setAttribute("aria-expanded", String(open));
   });
 
-  // close the mobile menu when a link is chosen…
+  // close the menu when a link is chosen…
   nav.addEventListener("click", function (e) {
-    if (e.target.tagName === "A") closeNav(false);
+    if (e.target.closest("a")) closeNav(false);
   });
-  // …or on tap outside, Escape, page scroll, or growing past the breakpoint
+  // …or on a click outside, Escape, or once the page scrolls away under it
   document.addEventListener("click", function (e) {
     if (nav.classList.contains("open") && !nav.contains(e.target) && !toggle.contains(e.target)) {
       closeNav(false);
@@ -31,9 +31,9 @@
     if (e.key === "Escape") closeNav(true);
   });
   window.addEventListener("scroll", function () { closeNav(false); }, { passive: true });
-  var desktopMq = window.matchMedia("(min-width: 781px)");
-  desktopMq.addEventListener("change", function (e) {
-    if (e.matches) closeNav(false);
+  // tabbing out of the last link closes it too, so it never hangs open behind the focus
+  nav.addEventListener("focusout", function (e) {
+    if (e.relatedTarget && !nav.contains(e.relatedTarget) && !toggle.contains(e.relatedTarget)) closeNav(false);
   });
 
   // reveal-on-scroll for section-level blocks

@@ -83,7 +83,7 @@ h3 { font-size: 20px; font-weight: 700; }
 }
 .eyebrow.light { color: #d9c9a8; }
 
-/* keyboard users get a way past the ten header links */
+/* keyboard users get a way straight past the header */
 .skip-link {
   position: absolute;
   top: -100px;
@@ -111,6 +111,7 @@ h3 { font-size: 20px; font-weight: 700; }
   border-bottom: 1px solid var(--line);
 }
 .header-inner {
+  position: relative; /* anchors the menu panel under the burger */
   max-width: 1160px;
   margin: 0 auto;
   padding: 12px 20px;
@@ -126,7 +127,7 @@ h3 { font-size: 20px; font-weight: 700; }
   text-decoration: none;
   color: inherit;
   min-width: 0;
-  flex: none; /* never let the nav crush the club name */
+  flex: 0 1 auto; /* on narrow phones the tagline ellipsizes before the burger gives */
 }
 .brand-mark {
   flex: none;
@@ -146,31 +147,11 @@ h3 { font-size: 20px; font-weight: 700; }
 .brand-text strong { font-family: var(--font-display); font-size: 20px; letter-spacing: 1px; }
 .brand-text small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* wraps to a tidy right-aligned second row on mid widths instead of
-   squeezing links into the brand or word-wrapping the CTA */
-.site-nav { display: flex; align-items: center; gap: 2px 3px; flex-wrap: wrap; justify-content: flex-end; }
-.site-nav a {
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 650;
-  padding: 9px 9px;
-  border-radius: 10px;
-  transition: all 0.2s var(--ease);
-  white-space: nowrap;
-}
-.site-nav a:hover { color: var(--ink); background: var(--paper-2); }
-.site-nav .nav-cta {
-  color: #f7efe0;
-  background: linear-gradient(180deg, var(--accent), var(--accent-deep));
-  box-shadow: 0 4px 14px rgba(146, 64, 42, 0.35);
-  margin-left: 6px;
-}
-.site-nav .nav-cta:hover { filter: brightness(1.08); background: linear-gradient(180deg, var(--accent), var(--accent-deep)); }
-
+/* One menu button at every width — the section links live in a panel that
+   drops out of it, so the header stays brand + burger and nothing else. */
 .nav-toggle {
-  display: none;
   flex: none; /* never let the brand crush the burger on 320px phones */
+  display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 5px;
@@ -181,11 +162,67 @@ h3 { font-size: 20px; font-weight: 700; }
   background: var(--card);
   cursor: pointer;
   padding: 10px;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
 }
+.nav-toggle:hover, .nav-toggle[aria-expanded="true"] { border-color: var(--accent); background: var(--paper-2); }
 .nav-toggle span { display: block; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 0.25s var(--ease), opacity 0.2s; }
 .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.site-nav {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 20px;
+  z-index: 60;
+  width: min(340px, calc(100vw - 24px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 6px;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  /* short viewports (landscape phones, SE-class screens): the menu
+     scrolls itself instead of clipping its last links */
+  max-height: calc(100vh - 88px);
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* closed: out of the tab order, and it grows out of the button when opened */
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.94);
+  transform-origin: calc(100% - 22px) 0;
+  transition: opacity 0.18s var(--ease), transform 0.22s var(--ease), visibility 0s linear 0.22s;
+}
+.site-nav.open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.18s var(--ease), transform 0.22s var(--ease), visibility 0s;
+}
+.site-nav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 11px 14px;
+  border-radius: 10px;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  white-space: nowrap;
+}
+.site-nav a:hover { color: var(--ink); background: var(--paper-2); }
+.site-nav .nav-cta {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  text-align: center;
+  color: #f7efe0;
+  background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+  box-shadow: 0 4px 14px rgba(146, 64, 42, 0.35);
+}
+.site-nav .nav-cta:hover { filter: brightness(1.08); color: #f7efe0; background: linear-gradient(180deg, var(--accent), var(--accent-deep)); }
 
 /* ═══════════ Buttons ═══════════ */
 
@@ -979,32 +1016,9 @@ h3 { font-size: 20px; font-weight: 700; }
 }
 
 @media (max-width: 780px) {
-  .brand { flex: 0 1 auto; } /* shrink + ellipsize the tagline before anything else gives */
-  .site-nav {
-    position: fixed;
-    top: 68px;
-    left: 12px;
-    right: 12px;
-    flex-direction: column;
-    align-items: stretch;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: var(--shadow-md);
-    padding: 10px;
-    display: none;
-    z-index: 60;
-    /* short viewports (landscape phones, SE-class screens): the menu
-       scrolls itself instead of clipping its last links */
-    max-height: calc(100vh - 80px);
-    max-height: calc(100dvh - 80px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .site-nav.open { display: flex; }
-  .site-nav a { padding: 13px 14px; font-size: 15px; }
-  .site-nav .nav-cta { margin-left: 0; text-align: center; justify-content: center; display: flex; }
-  .nav-toggle { display: flex; }
+  /* phones: the menu spans the screen as one thumb-friendly column */
+  .site-nav { left: 12px; right: 12px; width: auto; grid-template-columns: 1fr; transform-origin: calc(100% - 30px) 0; }
+  .site-nav a { padding: 13px 14px; }
   .program-grid { grid-template-columns: 1fr; }
   .etiquette-grid { grid-template-columns: 1fr; }
   .section { padding: 52px 18px; }
@@ -1053,9 +1067,5 @@ h3 { font-size: 20px; font-weight: 700; }
 .game-wrap { max-width: 880px; }
 .game-wrap .jg-frame { border-color: var(--line); }
 
-/* anchor jumps must clear the sticky header at every breakpoint */
+/* anchor jumps must clear the sticky header (one row at every width) */
 .section, #main { scroll-margin-top: 84px; }
-/* mid widths: the nav wraps to a second row and the sticky header grows */
-@media (min-width: 781px) and (max-width: 1159px) {
-  .section, #main { scroll-margin-top: 126px; }
-}
